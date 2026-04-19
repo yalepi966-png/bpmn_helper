@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:activiti="http://activiti.org/bpmn"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             targetNamespace="http://www.activiti.org/processdef">
+    
+    <process id="complexLeaveProcess" name="复杂请假流程" isExecutable="true">
+        
+        <!-- 开始事件 -->
+        <startEvent id="startEvent" name="Start">
+            <extensionElements>
+                <activiti:executionListener class="com.example.ProcessExecutionListener" event="start" />
+            </extensionElements>
+        </startEvent>
+        
+        <!-- 员工申请任务 -->
+        <userTask id="employeeApply" name="员工申请" activiti:assignee="${applicant}">
+            <extensionElements>
+                <activiti:taskListener event="create" class="com.example.TaskAssignmentListener" />
+                <activiti:taskListener event="complete" class="com.example.TaskAssignmentListener" />
+            </extensionElements>
+        </userTask>
+        
+        <!-- 经理审批任务 -->
+        <userTask id="managerApprove" name="经理审批" activiti:assignee="manager">
+            <extensionElements>
+                <activiti:taskListener event="create" class="com.example.TaskAssignmentListener" />
+                <activiti:taskListener event="complete" class="com.example.TaskAssignmentListener" />
+            </extensionElements>
+        </userTask>
+        
+        <!-- 并行网关 -->
+        <parallelGateway id="parallelGateway1" name="并行审批"></parallelGateway>
+        <parallelGateway id="parallelGateway2" name="汇聚结果"></parallelGateway>
+        
+        <!-- HR审批任务 -->
+        <userTask id="hrApprove" name="HR审批" activiti:assignee="hr"></userTask>
+        
+        <!-- 总监审批任务 -->
+        <userTask id="directorApprove" name="总监审批" activiti:assignee="director"></userTask>
+        
+        <!-- 排他网关 -->
+        <exclusiveGateway id="exclusiveGateway1" name="审批结果判断"></exclusiveGateway>
+        
+        <!-- 结束事件 -->
+        <endEvent id="endEvent" name="结束">
+            <extensionElements>
+                <activiti:executionListener class="com.example.ProcessExecutionListener" event="end" />
+            </extensionElements>
+        </endEvent>
+        
+        <!-- 序列流连接 -->
+        <sequenceFlow id="flow1" sourceRef="startEvent" targetRef="employeeApply" />
+        <sequenceFlow id="flow2" sourceRef="employeeApply" targetRef="exclusiveGateway1" />
+        
+        <sequenceFlow id="flow3" sourceRef="exclusiveGateway1" targetRef="managerApprove">
+            <conditionExpression xsi:type="tFormalExpression">
+                <![CDATA[${days <= 3}]]>
+            </conditionExpression>
+        </sequenceFlow>
+        
+        <sequenceFlow id="flow4" sourceRef="exclusiveGateway1" targetRef="parallelGateway1">
+            <conditionExpression xsi:type="tFormalExpression">
+                <![CDATA[${days > 3}]]>
+            </conditionExpression>
+        </sequenceFlow>
+        
+        <sequenceFlow id="flow5" sourceRef="parallelGateway1" targetRef="hrApprove" />
+        <sequenceFlow id="flow6" sourceRef="parallelGateway1" targetRef="directorApprove" />
+        <sequenceFlow id="flow7" sourceRef="hrApprove" targetRef="parallelGateway2" />
+        <sequenceFlow id="flow8" sourceRef="directorApprove" targetRef="parallelGateway2" />
+        <sequenceFlow id="flow9" sourceRef="managerApprove" targetRef="parallelGateway2" />
+        <sequenceFlow id="flow10" sourceRef="parallelGateway2" targetRef="endEvent" />
+    </process>
+</definitions>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions
+    xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    id="Definitions_LaneSubprocess"
+    targetNamespace="https://example.com/bpmn-helper">
+    <bpmn:process id="laneSubprocessProcess" name="Lane Subprocess Rendering" isExecutable="false">
+        <bpmn:laneSet id="LaneSet_1">
+            <bpmn:lane id="Lane_Request" name="Request Intake">
+                <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+                <bpmn:flowNodeRef>captureRequest</bpmn:flowNodeRef>
+                <bpmn:flowNodeRef>fork</bpmn:flowNodeRef>
+            </bpmn:lane>
+            <bpmn:lane id="Lane_Fulfillment" name="Fulfillment">
+                <bpmn:flowNodeRef>reserveInventory</bpmn:flowNodeRef>
+                <bpmn:flowNodeRef>packItems</bpmn:flowNodeRef>
+                <bpmn:flowNodeRef>join</bpmn:flowNodeRef>
+                <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+            </bpmn:lane>
+        </bpmn:laneSet>
+        <bpmn:startEvent id="start" name="Start" />
+        <bpmn:userTask id="captureRequest" name="Capture Request" />
+        <bpmn:parallelGateway id="fork" name="Split Work" />
+        <bpmn:serviceTask id="reserveInventory" name="Reserve Inventory" />
+        <bpmn:subProcess id="packItems" name="Pack Items">
+            <bpmn:startEvent id="packStart" name="Pack Start" />
+            <bpmn:userTask id="pickItems" name="Pick Items" />
+            <bpmn:serviceTask id="labelShipment" name="Label Shipment" />
+            <bpmn:endEvent id="packEnd" name="Pack End" />
+            <bpmn:sequenceFlow id="flow_pack_start_pick" sourceRef="packStart" targetRef="pickItems" />
+            <bpmn:sequenceFlow id="flow_pack_pick_label" sourceRef="pickItems" targetRef="labelShipment" />
+            <bpmn:sequenceFlow id="flow_pack_label_end" sourceRef="labelShipment" targetRef="packEnd" />
+        </bpmn:subProcess>
+        <bpmn:parallelGateway id="join" name="Join Work" />
+        <bpmn:endEvent id="end" name="End" />
+        <bpmn:sequenceFlow id="flow_start_capture" sourceRef="start" targetRef="captureRequest" />
+        <bpmn:sequenceFlow id="flow_capture_fork" sourceRef="captureRequest" targetRef="fork" />
+        <bpmn:sequenceFlow id="flow_fork_reserve" sourceRef="fork" targetRef="reserveInventory" />
+        <bpmn:sequenceFlow id="flow_fork_pack" sourceRef="fork" targetRef="packItems" />
+        <bpmn:sequenceFlow id="flow_reserve_join" sourceRef="reserveInventory" targetRef="join" />
+        <bpmn:sequenceFlow id="flow_pack_join" sourceRef="packItems" targetRef="join" />
+        <bpmn:sequenceFlow id="flow_join_end" sourceRef="join" targetRef="end" />
+    </bpmn:process>
+</bpmn:definitions>

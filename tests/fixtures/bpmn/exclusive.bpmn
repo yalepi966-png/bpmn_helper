@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions
+    xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    id="Definitions_Exclusive"
+    targetNamespace="https://example.com/bpmn-helper">
+    <bpmn:process id="exclusiveProcess" name="Exclusive Approval" isExecutable="false">
+        <bpmn:startEvent id="start" name="Start" />
+        <bpmn:userTask id="reviewTask" name="Review Request" />
+        <bpmn:exclusiveGateway id="decision" name="Approved?" default="flow_rejected" />
+        <bpmn:serviceTask id="approvedTask" name="Notify Requester" />
+        <bpmn:scriptTask id="archiveTask" name="Archive Request" scriptFormat="python" />
+        <bpmn:endEvent id="end" name="End" />
+        <bpmn:sequenceFlow id="flow_start_review" sourceRef="start" targetRef="reviewTask" />
+        <bpmn:sequenceFlow id="flow_review_decision" sourceRef="reviewTask" targetRef="decision" />
+        <bpmn:sequenceFlow id="flow_approved" sourceRef="decision" targetRef="approvedTask">
+            <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression"><![CDATA[${approved}]]></bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="flow_approved_end" sourceRef="approvedTask" targetRef="end" />
+        <bpmn:sequenceFlow id="flow_rejected" sourceRef="decision" targetRef="end">
+            <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression"><![CDATA[${rejected}]]></bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="flow_archive" sourceRef="decision" targetRef="archiveTask">
+            <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression"><![CDATA[${archive}]]></bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="flow_archive_end" sourceRef="archiveTask" targetRef="end" />
+    </bpmn:process>
+</bpmn:definitions>

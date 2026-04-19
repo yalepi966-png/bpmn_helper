@@ -1,0 +1,4 @@
+interface:
+  display_name: "BPMN 转 Mermaid"
+  short_description: "把 BPMN XML 转成 Mermaid Markdown 报告"
+  default_prompt: "使用 $bpmn-to-mermaid 把一个 BPMN XML 文件转换成 Mermaid Markdown 报告。"

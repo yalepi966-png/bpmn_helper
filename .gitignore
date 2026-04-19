@@ -1,0 +1,8 @@
+.tmp_bpmn_tests/
+.tmp_cli_tests/
+.tmp_review/
+.tmp*.bpmn
+tmp*/
+__pycache__/
+*.pyc
+bpmn-to-mermaid-skill/smoke-output/

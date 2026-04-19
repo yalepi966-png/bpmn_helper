@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions
+    xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+    xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    id="Definitions_Extensions"
+    targetNamespace="https://example.com/bpmn-helper">
+    <bpmn:process id="extensionProcess" name="Extension Coverage" isExecutable="false">
+        <bpmn:startEvent id="start" name="Start" />
+        <bpmn:userTask id="reviewTask" name="Review Request">
+            <bpmn:extensionElements>
+                <camunda:formData />
+            </bpmn:extensionElements>
+        </bpmn:userTask>
+        <bpmn:exclusiveGateway id="decision" name="Auto Route?" default="flow_manual" />
+        <bpmn:serviceTask id="syncTask" name="Sync Record">
+            <bpmn:extensionElements>
+                <zeebe:taskDefinition />
+            </bpmn:extensionElements>
+        </bpmn:serviceTask>
+        <bpmn:businessRuleTask id="manualReview" name="Manual Review" />
+        <bpmn:endEvent id="end" name="End" />
+        <bpmn:sequenceFlow id="flow_start_review" sourceRef="start" targetRef="reviewTask" />
+        <bpmn:sequenceFlow id="flow_review_decision" sourceRef="reviewTask" targetRef="decision" />
+        <bpmn:sequenceFlow id="flow_auto" sourceRef="decision" targetRef="syncTask">
+            <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression"><![CDATA[${auto}]]></bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="flow_sync_end" sourceRef="syncTask" targetRef="end" />
+        <bpmn:sequenceFlow id="flow_manual" sourceRef="decision" targetRef="manualReview" />
+        <bpmn:sequenceFlow id="flow_manual_end" sourceRef="manualReview" targetRef="end" />
+    </bpmn:process>
+</bpmn:definitions>
